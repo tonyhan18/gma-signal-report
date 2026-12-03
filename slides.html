@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원물 신호 기반 레버리지 ETF 자동매매 · 발표자료</title>
+<style>
+:root{
+  --bg:#0a0e1a; --surface:#111827; --surface2:#161f30; --border:#26324a;
+  --text:#e6edf7; --muted:#93a3bd; --accent:#3b82f6; --gold:#f5b942;
+  --green:#22c55e; --red:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",
+    "Noto Sans KR","Segoe UI",sans-serif;
+  overflow:hidden;
+}
+.slide{
+  position:absolute; inset:0; display:none; flex-direction:column;
+  justify-content:center; padding:64px 84px; opacity:0;
+  transition:opacity .28s ease;
+}
+.slide.active{display:flex; opacity:1}
+.slide.cover{background:
+  radial-gradient(900px 500px at 85% 15%, rgba(59,130,246,.18), transparent 60%),
+  radial-gradient(700px 400px at 10% 90%, rgba(245,185,66,.10), transparent 60%),
+  linear-gradient(135deg,#070b14 0%,#0d1424 60%,#12203c 100%);}
+h1{font-size:52px; line-height:1.22; letter-spacing:-.02em; font-weight:800}
+h2{font-size:34px; line-height:1.3; letter-spacing:-.015em; font-weight:750; margin-bottom:34px}
+h2 .num{color:var(--accent); font-size:20px; font-weight:700; margin-right:14px; vertical-align:middle}
+h3{font-size:19px; color:var(--muted); font-weight:600; margin-bottom:10px}
+p,li{font-size:20px; line-height:1.65; color:var(--text)}
+.lead{font-size:24px; color:var(--muted); margin-top:22px; line-height:1.6}
+.kicker{font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:20px}
+.meta{margin-top:42px; font-size:15px; color:var(--muted)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  padding:22px 24px;
+}
+.card .t{font-size:14px; color:var(--muted); font-weight:700; letter-spacing:.06em; margin-bottom:10px}
+.card .v{font-size:40px; font-weight:800; letter-spacing:-.02em}
+.card .s{font-size:15px; color:var(--muted); margin-top:6px}
+.big{font-size:60px; font-weight:800; letter-spacing:-.03em; line-height:1.1}
+.green{color:var(--green)} .red{color:var(--red)} .gold{color:var(--gold)} .blue{color:var(--accent)}
+table{width:100%; border-collapse:collapse; font-size:18px}
+th,td{padding:11px 14px; text-align:left; border-bottom:1px solid var(--border)}
+th{color:var(--muted); font-size:14px; letter-spacing:.06em; text-transform:uppercase}
+td.n,th.n{text-align:right; font-variant-numeric:tabular-nums}
+tr.hi td{background:rgba(34,197,94,.09); font-weight:700}
+ul{margin-left:24px} li{margin-bottom:12px}
+.bullets li::marker{color:var(--accent)}
+.note{
+  margin-top:26px; padding:16px 20px; border-left:3px solid var(--gold);
+  background:rgba(245,185,66,.07); border-radius:0 10px 10px 0;
+  font-size:17px; color:#f0dfc0;
+}
+.flow{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:10px 0 6px}
+.node{
+  background:var(--surface2); border:1px solid var(--border); border-radius:12px;
+  padding:16px 20px; font-size:17px; font-weight:650; min-width:150px; text-align:center;
+}
+.node small{display:block; font-size:12px; color:var(--muted); font-weight:600; margin-top:6px; letter-spacing:.04em}
+.arrow{color:var(--accent); font-size:22px; font-weight:800}
+.badge{display:inline-block; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:700;
+  background:rgba(59,130,246,.16); color:#93c5fd; border:1px solid rgba(59,130,246,.35)}
+.badge.g{background:rgba(34,197,94,.14); color:#86efac; border-color:rgba(34,197,94,.35)}
+.badge.r{background:rgba(239,68,68,.14); color:#fca5a5; border-color:rgba(239,68,68,.35)}
+.progress{position:fixed; left:0; bottom:0; height:3px; background:var(--accent); transition:width .25s; z-index:10}
+.nav{position:fixed; right:26px; bottom:20px; font-size:13px; color:var(--muted); z-index:10}
+.nav b{color:var(--text)}
+.bar{height:12px; border-radius:6px; background:var(--surface2); overflow:hidden; margin:8px 0 18px}
+.bar span{display:block; height:100%; border-radius:6px}
+.rowlbl{display:flex; justify-content:space-between; font-size:16px; margin-bottom:2px}
+@media (max-width:900px){
+  .slide{padding:36px 26px} h1{font-size:34px} h2{font-size:25px} p,li{font-size:16px}
+  .grid2,.grid3{grid-template-columns:1fr} .big{font-size:40px} table{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<section class="slide cover active">
+  <div class="kicker">Academic Conference Report · 2026</div>
+  <h1>원물 ETF 신호로<br>레버리지 ETF를 매매하는<br>자동화 시스템</h1>
+  <p class="lead">신호는 원물(1배), 매매는 레버리지 — 감쇠 왜곡을 제거한 하이브리드 전략</p>
+  <div class="meta">418660 · 423920 · 494310 &nbsp;|&nbsp; 2022-02 ~ 2026-12 &nbsp;|&nbsp; 일반·ISA·Binance 3계좌 실주문 검증</div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">01</span>문제: 레버리지 가격은 추세를 왜곡한다</h2>
+  <div class="grid2">
+    <div>
+      <h3>2배 ETF의 일간 수익률은 2배지만</h3>
+      <p>누적 수익률은 <b>경로 의존적</b>이다. 횡보장에서 매일 재조정 비용이 발생해, 원물이 제자리여도 2배 ETF는 하락한다.</p>
+      <div class="note">결과: 장기 이평선이 실제 추세보다 아래로 눌린다. 같은 상황이 크로스 아님으로 오판된다.</div>
+    </div>
+    <div class="card">
+      <div class="t">장기선 대비 괴리 (실측)</div>
+      <table>
+        <tr><th>종목</th><th class="n">레버리지</th><th class="n">원물</th></tr>
+        <tr><td>418660 ← 133690</td><td class="n red">−14.3%</td><td class="n green">−4.5%</td></tr>
+        <tr><td>423920 ← 381180</td><td class="n red">−46.6%</td><td class="n green">−9.3%</td></tr>
+        <tr><td>494310 ← 091160</td><td class="n red">−43.3%</td><td class="n green">−7.0%</td></tr>
+      </table>
+      <div class="s" style="margin-top:12px">같은 시점, 두 배 이상 과장된 괴리</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">02</span>시스템 구조: 신호 → 지시서 → 집행</h2>
+  <div class="flow">
+    <div class="node">원물 ETF 일봉<small>SIGNAL 16:00</small></div>
+    <div class="arrow">→</div>
+    <div class="node">이평 크로스 판정<small>9/35 · 3/40 · 12/30</small></div>
+    <div class="arrow">→</div>
+    <div class="node">변동성 비중<small>min(1, 25%/σ20)</small></div>
+    <div class="arrow">→</div>
+    <div class="node">거래 지시서 JSON<small>ORDER</small></div>
+    <div class="arrow">→</div>
+    <div class="node">안전장치 6종<small>EXEC 09:05</small></div>
+    <div class="arrow">→</div>
+    <div class="node">KIS · Binance<small>일반 · ISA · 선물</small></div>
+  </div>
+  <div class="grid3" style="margin-top:34px">
+    <div class="card"><div class="t">스케줄러</div><div class="s" style="font-size:18px;color:var(--text)">단일 Runner. 자체 스케줄러 없음</div></div>
+    <div class="card"><div class="t">인터페이스</div><div class="s" style="font-size:18px;color:var(--text)">지시서 JSON 단방향</div></div>
+    <div class="card"><div class="t">스위치</div><div class="s" style="font-size:18px;color:var(--text)">LIVE_ENABLED · LIVE_COIN · KILL</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">03</span>5개 전략 비교 (7:3 포트폴리오)</h2>
+  <table>
+    <tr><th>전략</th><th class="n">CAGR</th><th class="n">MDD</th><th class="n">Calmar</th><th>판정</th></tr>
+    <tr><td>단순보유</td><td class="n">33.8%</td><td class="n red">−58.6%</td><td class="n">0.58</td><td>기준선</td></tr>
+    <tr><td>슈퍼이평 크로스</td><td class="n">39.9%</td><td class="n">−30.9%</td><td class="n">1.29</td><td>수익 최고</td></tr>
+    <tr><td>변동성 돌파 K=0.4</td><td class="n red">−14.7%</td><td class="n red">−55.7%</td><td class="n">−0.26</td><td><span class="badge r">탈락</span></td></tr>
+    <tr><td>20일선 무한매수</td><td class="n">1.9%</td><td class="n">−11.6%</td><td class="n">0.17</td><td><span class="badge r">탈락</span></td></tr>
+    <tr><td>변동성 타겟팅 15%</td><td class="n">21.2%</td><td class="n">−19.3%</td><td class="n">1.09</td><td>안정</td></tr>
+    <tr class="hi"><td>하이브리드 25%</td><td class="n">23.1%</td><td class="n green">−9.5%</td><td class="n green">2.44</td><td><span class="badge g">채택</span></td></tr>
+  </table>
+  <div class="note">최근 12개월(급락 포함): 단순보유 −4.0% · 슈퍼이평 +44.6% · 하이브리드 +22.7%. 수익 60%를 포기하고 낙폭을 1/3로 줄인 선택.</div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">04</span>하이브리드 규칙 — 두 겹의 안전장치</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="t">① 게이트 (진입 여부)</div>
+      <p style="margin-top:8px">원물 ETF의 단기 이평이 장기 이평 위일 때만 보유한다.</p>
+      <p style="margin-top:12px; color:var(--muted)">091160 12/30 · 133690 9/35 · 381180 3/40</p>
+    </div>
+    <div class="card">
+      <div class="t">② 사이즈 (얼마나)</div>
+      <p style="margin-top:8px">σ20이 크면 비중을 자동으로 줄인다.</p>
+      <p style="margin-top:12px; color:var(--muted)">가중치 = min(1, 25% / σ20)</p>
+    </div>
+  </div>
+  <div style="margin-top:34px">
+    <div class="rowlbl"><span>494310 국내반도체 2배 · σ188%</span><span class="muted">노출 3.3%</span></div>
+    <div class="bar"><span style="width:12%;background:var(--red)"></span></div>
+    <div class="rowlbl"><span>423920 필반 2배 · σ143%</span><span class="muted">노출 5.2%</span></div>
+    <div class="bar"><span style="width:19%;background:var(--gold)"></span></div>
+    <div class="rowlbl"><span>418660 나스닥100 2배 · σ64%</span><span class="muted">노출 17.6%</span></div>
+    <div class="bar"><span style="width:64%;background:var(--green)"></span></div>
+  </div>
+  <div class="note">세 종목이 모두 ON이어도 계좌의 13.1%만 투입된다.</div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">05</span>실험: 원물 신호 vs 레버리지 신호</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="t">백테스트 성과 (Calmar)</div>
+      <table>
+        <tr><th>종목</th><th class="n">레버리지</th><th class="n">원물</th></tr>
+        <tr><td>나스닥100</td><td class="n">3.75</td><td class="n">3.65</td></tr>
+        <tr><td>필라델피아반도체</td><td class="n">5.18</td><td class="n">4.67</td></tr>
+        <tr><td>국내반도체</td><td class="n">7.37</td><td class="n">5.95</td></tr>
+      </table>
+      <div class="s" style="margin-top:12px">표본 509일 · 인샘플 → 차이는 노이즈 수준</div>
+    </div>
+    <div>
+      <h3>원물을 택한 이유는 성과가 아니다</h3>
+      <ul class="bullets">
+        <li><b>표본 길이</b> — 494310은 1.4년, 원물 091160은 10년</li>
+        <li><b>왜곡 제거</b> — 감쇠가 만든 가짜 괴리 없음</li>
+        <li><b>안정성</b> — 최적 이평 추정이 흔들리지 않음</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">06</span>진입 타점은 얼마인가</h2>
+  <div class="grid2">
+    <div>
+      <div class="big">98,500<span style="font-size:22px;color:var(--muted)">원</span></div>
+      <p style="color:var(--muted);margin-top:6px">091160 KODEX 반도체 · MA12 89,206 · MA30 95,937</p>
+      <div class="note" style="margin-top:22px">MA30이 하루 약 787원씩 내려온다. 가격이 횡보해도 크로스는 온다.</div>
+    </div>
+    <div class="card">
+      <div class="t">크로스 조건</div>
+      <table>
+        <tr><th>기한</th><th class="n">필요가</th><th class="n">상승률</th></tr>
+        <tr><td>3일 내</td><td class="n">122,820</td><td class="n">+24.7%</td></tr>
+        <tr class="hi"><td>5일 내</td><td class="n">100,203</td><td class="n">+1.7%</td></tr>
+        <tr><td>10일 내</td><td class="n">88,356</td><td class="n">−10.3%</td></tr>
+        <tr><td>가격 유지</td><td class="n">98,500</td><td class="n">6거래일</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">07</span>실주문 검증 — 설계와 실행은 다르다</h2>
+  <table>
+    <tr><th>계좌</th><th>주문</th><th>결과</th></tr>
+    <tr><td>일반 KIS</td><td>418660 1주 매수 @30,395</td><td><span class="badge g">체결 09:33:25</span></td></tr>
+    <tr><td>일반 KIS</td><td>418660 1주 매도</td><td><span class="badge g">체결 · 보유 0</span></td></tr>
+    <tr><td>ISA KIS</td><td>133690 1주 매수 @159,520</td><td><span class="badge g">체결 09:35:43</span></td></tr>
+    <tr><td>ISA KIS</td><td>418660 1주 매수 @30,340</td><td><span class="badge g">ISA 레버리지 가능</span></td></tr>
+    <tr><td>Binance 선물</td><td>BTC 0.001 · 5배 격리</td><td><span class="badge g">청산가 −19.6%</span></td></tr>
+  </table>
+  <div class="note">초기 설계는 ISA를 1배 ETF로 제한했다. 실측 결과 ISA에서 레버리지 ETF가 체결되어 3종 포트폴리오로 통일했다.</div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">08</span>리스크 통제</h2>
+  <div class="grid3">
+    <div class="card"><div class="t">계좌 노출 상한</div><div class="v blue">50%</div><div class="s">슬리브 상한 · 일반·ISA 동일</div></div>
+    <div class="card"><div class="t">전 종목 ON 시</div><div class="v">13.1%</div><div class="s">변동성 비중이 자동 축소</div></div>
+    <div class="card"><div class="t">선물 청산 거리</div><div class="v gold">19.6%</div><div class="s">5배 격리 · 실측</div></div>
+  </div>
+  <div class="grid2" style="margin-top:26px">
+    <div class="card"><div class="t">주문 안전장치 6종</div><p style="font-size:17px;margin-top:8px">KILL · 장중 · 중복 · 1회 상한 2,000만원 · 최소주문 · 청산거리 10%</p></div>
+    <div class="card"><div class="t">선물 펀딩 비용</div><p style="font-size:17px;margin-top:8px">BTC·ETH 연 7~8% · XRP 0.4% → 단기 추세 보유에 유리</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">09</span>한계 — 아직 검증되지 않은 것</h2>
+  <ul class="bullets">
+    <li><b>자동 발주 미검증</b> — 게이트가 OFF라 스케줄 실행에서 주문이 나간 적이 없다</li>
+    <li><b>표본 509일</b> — 494310 상장 이후 상승장 구간에 편향</li>
+    <li><b>인샘플 최적화</b> — 이평쌍과 목표변동성을 같은 기간에서 골랐다</li>
+    <li><b>494310 Calmar 7.14</b> — 표본 517일 · 매매 22회의 과최적화로 판단</li>
+  </ul>
+  <div class="note">실운용 기대치는 CAGR 10~20%, MDD −15~25%. Calmar 3~7은 인샘플에서 흔히 나오고 실전에서 1 안팎으로 내려온다.</div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">10</span>결론</h2>
+  <div class="big green">CAGR 23.1% · MDD −9.5% · Calmar 2.44</div>
+  <p class="lead">레버리지 ETF에는 추세 추종보다 <b>이평 게이트 + 변동성 비중</b>이 맞았다.<br>
+  신호는 원물에서 받아야 감쇠 왜곡을 피할 수 있었다.</p>
+  <div class="grid3" style="margin-top:36px">
+    <div class="card"><div class="t">검증됨</div><div class="s" style="font-size:17px;color:var(--text)">3계좌 매수·매도 체결</div></div>
+    <div class="card"><div class="t">대기</div><div class="s" style="font-size:17px;color:var(--text)">첫 자동 매수 (6거래일)</div></div>
+    <div class="card"><div class="t">한계</div><div class="s" style="font-size:17px;color:var(--text)">인샘플 · 509일 표본</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Q &amp; A</h2>
+  <p class="lead">보고서 전문: tonyhan18.github.io/gma-signal-report</p>
+  <p class="meta">데이터 FinanceDataReader · Binance USDⓈ-M API · 한국투자증권 OpenAPI<br>
+  생성 Archify Explainer (editorial) · 2026-12-03</p>
+</section>
+
+<div class="progress" id="prog"></div>
+<div class="nav"><b id="cur">1</b> / <span id="tot">12</span> · ← → 이동</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+  document.getElementById('cur').textContent=i+1;
+}
+document.getElementById('tot').textContent=slides.length;
+addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();show(i+1)}
+  if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+  if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+});
+addEventListener('click',e=>{ if(e.clientX>innerWidth*0.5)show(i+1); else show(i-1); });
+let tx=0;
+addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;
+  if(Math.abs(d)>50) show(d<0?i+1:i-1);},{passive:true});
+show(0);
+</script>
+</body>
+</html>
